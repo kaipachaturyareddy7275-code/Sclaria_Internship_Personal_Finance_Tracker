@@ -1,0 +1,39 @@
+import mongoose from 'mongoose';
+
+const budgetSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true
+    },
+
+    month: {
+      type: String,
+      required: true,
+      match: [
+        /^\d{4}-(0[1-9]|1[0-2])$/,
+        'Month must be in YYYY-MM format'
+      ]
+    },
+
+    amount: {
+      type: Number,
+      required: [true, 'Budget amount is required'],
+      min: [0.01, 'Budget must be greater than zero']
+    }
+  },
+  {
+    timestamps: true
+  }
+);
+
+// One budget per user for each month
+budgetSchema.index(
+  { user: 1, month: 1 },
+  { unique: true }
+);
+
+const Budget = mongoose.model('Budget', budgetSchema);
+
+export default Budget;
